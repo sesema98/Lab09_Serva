@@ -3,13 +3,8 @@ package com.serva.demostracion.presentacion.screens
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.serva.demostracion.viewmodel.InstructorViewModel
@@ -33,10 +28,21 @@ fun InstructorListScreen(viewModel: InstructorViewModel) {
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            LazyColumn {
-                items(instructorsState.value) { instructor ->
-                    InstructorRow(instructor)
-                    Divider(modifier = Modifier.padding(vertical = 4.dp))
+            if (instructorsState.value.isEmpty()) {
+                Text(
+                    text = "No hay instructores registrados.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                LazyColumn {
+                    items(instructorsState.value) { instructor ->
+                        InstructorRow(
+                            instructor = instructor,
+                            onDelete = { viewModel.deleteInstructor(instructor) }
+                        )
+                        Divider(modifier = Modifier.padding(vertical = 4.dp))
+                    }
                 }
             }
         }
@@ -44,7 +50,30 @@ fun InstructorListScreen(viewModel: InstructorViewModel) {
 }
 
 @Composable
-fun InstructorRow(instructor: Instructor) {
+fun InstructorRow(instructor: Instructor, onDelete: () -> Unit) {
+    var showDialog by remember { mutableStateOf(false) }
+
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    onDelete()
+                    showDialog = false
+                }) {
+                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text("Cancelar")
+                }
+            },
+            title = { Text("Confirmar eliminación") },
+            text = { Text("¿Deseas eliminar al instructor ${instructor.apellido}, ${instructor.nombre}?") }
+        )
+    }
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -63,5 +92,17 @@ fun InstructorRow(instructor: Instructor) {
             text = "Pago por hora: S/. ${instructor.pagoPorHora}",
             style = MaterialTheme.typography.bodyMedium
         )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = { showDialog = true },
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.errorContainer
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Eliminar Instructor", color = MaterialTheme.colorScheme.onErrorContainer)
+        }
     }
 }

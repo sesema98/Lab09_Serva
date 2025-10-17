@@ -12,19 +12,21 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class InstructorViewModel (application: Application): AndroidViewModel(application) {
+class InstructorViewModel(application: Application) : AndroidViewModel(application) {
+
     private val repository: InstructorRepository
     val instructors: StateFlow<List<Instructor>>
 
     init {
-        val dao = AppDatabase.Companion.getInstance(application).instructorDao()
+        val dao = AppDatabase.getInstance(application).instructorDao()
         repository = InstructorRepository(dao)
-    instructors=repository.getAll()
-        .map { it }
-        .stateIn(viewModelScope, SharingStarted.Companion.Lazily, emptyList())
+
+        instructors = repository.getAll()
+            .map { it }
+            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
     }
 
-    fun insertInstructor(apellido: String, nombre: String, horas: Int, pagoHora: Double){
+    fun insertInstructor(apellido: String, nombre: String, horas: Int, pagoHora: Double) {
         val inst = Instructor(
             apellido = apellido,
             nombre = nombre,
@@ -33,6 +35,12 @@ class InstructorViewModel (application: Application): AndroidViewModel(applicati
         )
         viewModelScope.launch {
             repository.insert(inst)
+        }
+    }
+
+    fun deleteInstructor(instructor: Instructor) {
+        viewModelScope.launch {
+            repository.delete(instructor)
         }
     }
 }

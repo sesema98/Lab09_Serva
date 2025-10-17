@@ -16,7 +16,7 @@ import com.serva.demostracion.presentacion.screens.InstructorListScreen
 import com.serva.demostracion.viewmodel.InstructorViewModel
 
 class MainActivity : ComponentActivity() {
-aaaa
+
     private val viewModel: InstructorViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
